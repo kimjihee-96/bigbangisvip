@@ -329,7 +329,7 @@ p { color: var(--muted); }
   min-height: 248px;
   padding: 22px;
   border: 1px solid var(--line);
-  border-top: 3px solid var(--blue)
+  border-top: 3px solid var(--blue);
   border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -358,7 +358,7 @@ p { color: var(--muted); }
   width: 35px;
   height: 35px;
   border-radius: 10px;
-  background: var(--lavernder);
+  background: var(--lavender);
   color: var(--blue);
 }
 
@@ -376,7 +376,7 @@ p { color: var(--muted); }
 
 .is-cancelled .plan-state {
   color: var(--muted);
-  background: var(--muted);
+  background: var(--surface-soft);
 }
 
 .plan-date { color: var(--muted); font-size: 12px; }
@@ -576,7 +576,7 @@ body.dark .filter-button.is-active {
 @media (min-width: 901px){
   .site-header{
     position: fixed;
-    inset: 0; auto 0 0;
+    inset: 0 auto 0 0;
     width: 250px;
     background: var(--navy);
   }
@@ -632,7 +632,7 @@ body.dark .filter-button.is-active {
 }
 
 @media (min-width: 601px) and (max-width: 900px){
-  .header-inner{flex-wrop: wrap;}
+  .header-inner{flex-wrap: wrap;}
   .menu-toggle{display: inline-flex;}
 
   .site-header .main-nav{
@@ -651,4 +651,19 @@ body.dark .filter-button.is-active {
     gap: 8px;
     padding-top: 10px;
   }
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 8px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  transform: translateY(calc(-100% - 16px));
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }

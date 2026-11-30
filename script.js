@@ -491,7 +491,7 @@ planList.addEventListener("click", (event) => {
     return;
   }
 
-  if {button.dataset.action !== "toggle"} return;
+  if (button.dataset.action !== "toggle") return;
   const wasCancelled = plan.cancelled;
   plan.cancelled = !wasCancelled;
   const persisted = savePlans();
