@@ -77,6 +77,7 @@ function showStep(number) {
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
   document.querySelector("#planner").scrollIntoView({ block: "start", behavior: "smooth" });
+  if (number <= 3) saveDraft();
 }
 
 function updateTitleExperience() {
@@ -126,6 +127,134 @@ function getFormValues() {
   };
 }
 
+const draftkey = "rehear-plan-draft-v1";
+const draftStatus = document.querySelector("#draft-status");
+const draftDiscard = document.querySelector("#draft-discard");
+
+function getDraftValues() {
+  return {
+    ...getFormValues(),
+    step: currentStep
+  };
+}
+
+function hasDraftInput(draft) {
+  return Boolean(
+    draft.title ||
+    draft.nickname ||
+    draft.duration !== "6" ||
+    draft.qna
+  );
+}
+
+function saveDraft() {
+  const draft = getDraftValues();
+
+  if (!hasDraftInput(draft)) {
+    clearDraft();
+    return;
+  }
+
+  try {
+    sessionStorage.setItem(draftKey, JSON.stringify(draft));
+
+    const saveMessage = "작성 중인 재배 계획을 임시 저장했어요.";
+    if (draftStatus.textContent !== saveMessage) {
+      draftStatus.textContent = saveMessage;
+    }
+  } catch {
+    draftStatus.textContent =
+      "재배 계획을 임시 저장하지 못했어요. 새로고침하면 입력한 내용이 사라질 수 있어요.";
+  }
+}
+
+form.addEventListener("input", saveDraft);
+form.addEventListener("change", saveDraft);
+
+function readDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftkey));
+    if (!draft || typeof draft.title !== "string") {
+      return null;
+    }
+    return draft;
+  } catch {
+    return null;
+  }
+}
+
+function restoreDraft() {
+  const draft = readDraft();
+  if (!draft) return;
+
+  // 작물 이름과 재배 지역을 복구하고 글자 수를 갱신한다.
+  titleInput.value = String(draft.title ?? "").slice(0, 60);
+  nicknameInput.value = String(draft.nickname ?? "").slice(0, 10);
+  updateTitleExperience();
+  nicknameCount.textContent = `${nicknameInput.value.length} / 10자`;
+
+  // 재배 기간을 복구한다. 저장값이 잘못됐으면 기본값인 6개월을 선택한다.
+  const duration = ["3", "6", "12"].includes(draft.duration)
+    ? draft.duration
+    : "6";
+  form.elements.namedItem("duration").value = duration;
+
+  // 생산비 포함 여부와 예상 생산비 수준을 복구한다.
+  qnaOption.checked = draft.qna === true;
+
+  const costLevel = ["1", "2", "3"].includes(draft.qnaCount)
+    ? draft.qnaCount
+    : "2";
+  form.elements.namedItem("qna-count").value = costLevel;
+  syncQnaOptions();
+
+    const validStep =
+    Number.isInteger(draft.step) && draft.step >= 1 && draft.step <= 3;
+  const hasCropName = titleInput.value.trim().length >= 1;
+  const step = validStep && hasCropName ? draft.step : 1;
+
+  if (step === 3) {
+    updateSummary();
+  }
+
+  showStep(step);
+  draftStatus.textContent =
+    `작성 중인 재배 계획을 불러왔어요. ${step}단계부터 이어서 작성하세요.`;
+  draftDiscard.hidden = false;
+}
+restoreDraft();
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(draftKey);
+  } catch {
+    draftStatus.textContent =
+      "재배 계획 초안을 지우지 못했어요. 브라우저의 사이트 데이터 설정을 확인해 주세요.";
+    return false;
+  }
+
+  draftDiscard.hidden = true;
+  draftStatus.textContent = "";
+  return true;
+}
+
+draftDiscard.addEventListener("click", () => {
+  if (isSubmitting) return;
+  if (!clearDraft()) return;
+
+  form.reset();
+  syncQnaOptions();
+
+  titleError.textContent = "";
+  titleInput.removeAttribute("aria-invalid");
+  updateTitleExperience();
+  nicknameCount.textContent = "0 / 10자";
+
+  showStep(1);
+  draftStatus.textContent = "새 재배 계획을 처음부터 입력할 수 있어요.";
+  titleInput.focus();
+});
+
 function qnaText(plan) {
   const costLevels = ["낮음", "보통", "높음"];
   return plan.qna ? `${costLevels[Number(plan.qnaCount) - 1]} 수준 반영` : "미반영";
@@ -152,6 +281,7 @@ function setSubmitState(state, message) {
   isSubmitting = state === "loading";
   form.setAttribute("aria-busy", String(isSubmitting));
   saveButton.disabled = isSubmitting;
+  draftDiscard.disabled = isSubmitting;
   saveButton.textContent = isSubmitting ? "저장하는 중..." : "재배 계획 저장하기";
   submitStatus.textContent = message;
   submitStatus.classList.toggle("is-success", state === "success");
@@ -212,6 +342,7 @@ function saveCurrentPlan() {
     plans.shift();
     return false;
   }
+  cleardraft();
   renderPlans();
   archiveStatus.textContent = `‘${plan.title}’ 재배 계획을 저장했습니다.`;
   completeMessage.textContent = `‘${plan.title}’ 재배 계획을 내 계획에서 다시 열어볼 수 있습니다.`;
@@ -258,6 +389,7 @@ form.addEventListener("submit", (event) => {
 });
 
 document.querySelector("#restart-button").addEventListener("click", () => {
+  clearDraft();
   if (isSubmitting) return;
   form.reset();
   syncQnaOptions();
@@ -420,7 +552,7 @@ function renderPlans() {
   const emptyAction = emptyState.querySelector("a");
 
   if (visiblePlans.length === 0) {
-    const filtered = currentFilter !== "all";
+    const filtered = plans.length > 0 && currentFilter !== "all";
     emptyTitle.textContent = filtered
       ? "조건에 맞는 계획이 없습니다."
       : "저장한 계획이 없습니다.";
@@ -444,7 +576,7 @@ function renderPlans() {
 }
 
 emptyState.querySelector("a").addEventListener("click", (event) => {
-  if (currentFilter === "all") return;
+  if (plans.length === 0 || currentFilter === "all") return;
   event.preventDefault();
   const allButton = document.querySelector('[data-filter="all"]');
   allButton.click();

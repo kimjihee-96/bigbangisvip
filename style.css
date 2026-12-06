@@ -147,6 +147,24 @@ p { color: var(--muted); }
 
 .planner-card { overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
 
+.draft-notice {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(750px, calc(100% - 32px));
+  margin: 20px auto 0;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.draft-notice p { margin: 0;}
+.draft-notic:has(p:empty) {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+}
+
 .progress { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; margin: 0; border-bottom: 1px solid var(--line); list-style: none; }
 
 .progress-item { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 78px; border-right: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 700; }
@@ -457,6 +475,10 @@ body.dark .filter-button.is-active {
   color: #17241c;
 }
 
+@media (max-width: 900px) {
+  .draft-notice { flex-wrap:wrap; }
+}
+
 @media (max-width: 800px) {
 
   .header-inner { min-height: 68px; gap: 18px; }
@@ -666,4 +688,22 @@ body.dark .filter-button.is-active {
 
 .skip-link:focus {
   transform: translateY(0);
+}
+
+:focus-visible,
+.button:focus-visible,
+.field input[type="text"]:focus-visible,
+.choice-card input:focus-visible + span {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.hero .button:focus-visible {
+  outline-color: var(--lime);
+}
+
+@media (min-width: 901px) {
+  .site-header :focus-visible {
+    outline-color: var(--lime);
+  }
 }
