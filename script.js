@@ -127,7 +127,7 @@ function getFormValues() {
   };
 }
 
-const draftkey = "rehear-plan-draft-v1";
+const draftKey = "rehear-plan-draft-v1";
 const draftStatus = document.querySelector("#draft-status");
 const draftDiscard = document.querySelector("#draft-discard");
 
@@ -173,7 +173,7 @@ form.addEventListener("change", saveDraft);
 
 function readDraft() {
   try {
-    const draft = JSON.parse(sessionStorage.getItem(draftkey));
+    const draft = JSON.parse(sessionStorage.getItem(draftKey));
     if (!draft || typeof draft.title !== "string") {
       return null;
     }
@@ -342,7 +342,7 @@ function saveCurrentPlan() {
     plans.shift();
     return false;
   }
-  cleardraft();
+  clearDraft();
   renderPlans();
   archiveStatus.textContent = `‘${plan.title}’ 재배 계획을 저장했습니다.`;
   completeMessage.textContent = `‘${plan.title}’ 재배 계획을 내 계획에서 다시 열어볼 수 있습니다.`;

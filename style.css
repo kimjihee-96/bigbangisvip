@@ -159,7 +159,7 @@ p { color: var(--muted); }
   background: var(--surface-soft);
 }
 .draft-notice p { margin: 0;}
-.draft-notic:has(p:empty) {
+.draft-notice:has(p:empty) {
   margin-top: 0;
   padding: 0;
   border: 0;
