@@ -147,6 +147,11 @@ function hasDraftInput(draft) {
   );
 }
 
+function planLabel({ title, nickname }) {
+  if (!title) return "작성 중인";
+  return nickname ? `‘${title}’(${nickname})` : `‘${title}’`;
+}
+
 function saveDraft() {
   const draft = getDraftValues();
 
@@ -158,7 +163,8 @@ function saveDraft() {
   try {
     sessionStorage.setItem(draftKey, JSON.stringify(draft));
 
-    const saveMessage = "작성 중인 재배 계획을 임시 저장했어요.";
+    const label = currentStep === 1 ? "작성 중인" : planLabel(draft);
+    const saveMessage = `${label} 재배 계획을 임시 저장했어요.`;
     if (draftStatus.textContent !== saveMessage) {
       draftStatus.textContent = saveMessage;
     }
@@ -219,7 +225,7 @@ function restoreDraft() {
 
   showStep(step);
   draftStatus.textContent =
-    `작성 중인 재배 계획을 불러왔어요. ${step}단계부터 이어서 작성하세요.`;
+    `${planLabel(getFormValues())} 재배 계획을 불러왔어요.\n${step}단계부터 이어서 작성하세요.`;
   draftDiscard.hidden = false;
 }
 restoreDraft();
@@ -255,9 +261,16 @@ draftDiscard.addEventListener("click", () => {
   titleInput.focus();
 });
 
+function costLevelText(plan) {
+  return plan.qna
+    ? ["낮음", "보통", "높음"][Number(plan.qnaCount) - 1]
+    : "미반영";
+}
+
 function qnaText(plan) {
-  const costLevels = ["낮음", "보통", "높음"];
-  return plan.qna ? `${costLevels[Number(plan.qnaCount) - 1]} 수준 반영` : "미반영";
+  return plan.qna
+    ? `${costLevelText(plan)} 수준 반영`
+    : "미반영";
 }
 
 function updateSummary() {
@@ -350,8 +363,8 @@ function saveCurrentPlan() {
     button.setAttribute("aria-pressed", String(selected));
   });
   renderPlans();
-  archiveStatus.textContent = `‘${plan.title}’ 재배 계획을 저장했습니다.`;
-  completeMessage.textContent = `‘${plan.title}’ 재배 계획을 내 계획에서 다시 열어볼 수 있습니다.`;
+  archiveStatus.textContent = `${planLabel(plan)} 재배 계획을 저장했습니다.`;
+  completeMessage.textContent = `${planLabel(plan)} 재배 계획을 내 계획에서 다시 열어볼 수 있습니다.`;
   return true;
 }
 
@@ -394,24 +407,53 @@ form.addEventListener("submit", (event) => {
   }, 600);
 });
 
-document.querySelector("#restart-button").addEventListener("click", () => {
+function startNewPlan() {
+  if (isSubmitting || currentStep !== 4) return;
+
   clearDraft();
-  if (isSubmitting) return;
   form.reset();
   syncQnaOptions();
+
   nicknameCount.textContent = "0 / 10자";
   titleError.textContent = "";
   titleInput.removeAttribute("aria-invalid");
   titleField.classList.remove("is-valid", "has-error");
   updateTitleExperience();
+
   saveError.textContent = "";
   completeMessage.textContent = "";
   setSubmitState("idle", "");
+
   form.querySelectorAll(".summary-list dd").forEach((item) => {
     item.textContent = "";
   });
+
   showStep(1);
   titleInput.focus();
+}
+
+document.querySelector("#restart-button")
+  .addEventListener("click", startNewPlan);
+
+document.querySelectorAll('a[href="#planner"]').forEach((link) => {
+  link.addEventListener("click", (event) => {
+    if (
+      currentStep !== 4 ||
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) return;
+
+    event.preventDefault();
+
+    if (window.location.hash !== "#planner") {
+      window.location.hash = "planner";
+    }
+
+    startNewPlan();
+  });
 });
 
 function createText(tag, className, content) {
@@ -510,12 +552,22 @@ function createPlanCard(plan) {
   const icon = createText("span", "plan-card-icon", "↗");
   icon.setAttribute("aria-hidden", "true");
   card.append(top, icon);
-  card.append(createText("h3", "plan-title", plan.title));
+  const heading = createText("h3", "plan-title", plan.title);
+
+  if (plan.nickname) {
+    heading.append(
+      " ",
+      createText("span", "plan-region", plan.nickname)
+    );
+  }
+
+  card.append(heading);
+
   card.append(
     createText(
       "p",
       "plan-meta",
-      plan.duration + "개월 재배 · " + qnaText(plan)
+      `${plan.duration}개월 재배 · 생산비 ${costLevelText(plan)}`
     )
   );
 
@@ -635,7 +687,7 @@ planList.addEventListener("click", (event) => {
   const persisted = savePlans();
   renderPlans();
   archiveStatus.textContent = persisted
-    ? `‘${plan.title}’ 재배 계획을 ${wasCancelled ? "다시 사용할 수 있습니다" : "취소했습니다"}.`
+    ? `${planLabel(plan)} 재배 계획을 ${wasCancelled ? "다시 사용할 수 있습니다" : "취소했습니다"}.`
     : "상태를 현재 화면에서 바꿨지만, 브라우저 저장 공간을 사용할 수 없어 새로고침하면 사라질 수 있습니다.";
 
   const nextButton = [...planList.querySelectorAll('button[data-action="toggle"]')]
