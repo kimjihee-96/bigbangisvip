@@ -707,3 +707,47 @@ body.dark .filter-button.is-active {
     outline-color: var(--lime);
   }
 }
+
+/* 14주차 사용성 개선 */
+
+.draft-notice {
+  align-items: center;
+}
+
+.draft-notice p {
+  margin: 0;
+  min-width: 0;
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.draft-notice .button {
+  flex-shrink: 0;
+}
+
+#complete-message,
+.archive-status {
+  overflow-wrap: anywhere;
+}
+
+/* 재배 지역 표시 */
+
+.plan-region {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--surface-soft);
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+/* 재배 계획 정보 가독성 개선 */
+
+.plan-meta {
+  margin-bottom: 20px;
+  font-size: 14px;
+}
