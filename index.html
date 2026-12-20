@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261214-week14">
-  <script src="script.js?v=20261214-week14" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261221-final">
+  <script src="script.js?v=20261221-final" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#top">
@@ -42,11 +42,11 @@
   <main id="top" tabindex="-1">
     <section class="hero container" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">Plan. Grow. Build Your Future.</p>
+        <p class="eyebrow">청년 농부를 위한 재배 계획</p>
         <h1 id="hero-title">올해의 농사를<br><em>계획해 보세요.</em></h1>
-        <p class="hero-description">재배할 작물과 기간, 생산비 조건을 정하고 계획을 보관하세요. 저장한 계획은 다시 열어 확인하거나 취소할 수 있습니다.</p>
+        <p class="hero-description">작물과 지역을 입력하고 재배 기간과 생산비 수준을 정해 보세요. 저장한 계획은 ‘내 계획’에서 다시 열어볼 수 있어요.</p>
         <a class="button button-primary" href="#planner">새 재배 계획 만들기 <span aria-hidden="true">↗</span></a>
-        <p class="hero-note">청년 농부를 위한 작물 수익 예측 서비스의 수업용 프로토타입입니다. 현재는 재배 계획을 저장하며, 실제 수익 계산은 진행하지 않습니다.</p>
+        <p class="hero-note">이 브라우저에만 저장됩니다. 수익 금액을 계산하는 기능은 제공하지 않습니다.</p>
       </div>
       <figure class="hero-image">
         <img src="assets/images/farm.jpg"
@@ -152,15 +152,18 @@
               <div class="edit-actions"><button id="edit-info" class="button button-text" type="button">정보 수정</button><button id="edit-options" class="button button-text" type="button">조건 수정</button></div>
               <button id="save-plan" class="button button-primary" type="submit">재배 계획 저장하기</button>
             </div>
-            <p class="field-help"><a href="#archive">이미 저장한 계획 확인하기</a></p>
-            <p id="submit-status" class="submit-status" role="status" aria-live="polite"></p>
+            <p id="submit-status" class="submit-status" role="status" aria-live="polite" tabindex="-1"></p>
+            <p class="field-help"><a id="existing-plan" href="#archive">이미 저장한 계획 확인하기</a></p>
           </div>
 
           <div class="flow-step complete-step" data-step="4" hidden>
             <div class="complete-mark" aria-hidden="true">✓</div>
             <p class="step-kicker">계획 저장 완료</p>
             <h3>재배 계획을 보관했어요.</h3>
-            <p id="complete-message">내 계획에서 다시 열어볼 수 있습니다.</p>
+            <div class="saved-summary">
+              <p id="complete-message"></p>
+              <p id="complete-conditions"></p>
+            </div>
             <div class="complete-actions"><a class="button button-primary" href="#archive">내 계획 보기 <span aria-hidden="true">↗</span></a><button id="restart-button" class="button button-secondary" type="button">새 계획 만들기</button></div>
           </div>
         </form>

@@ -28,6 +28,8 @@ let currentFilter = "all";
 const saveButton = document.querySelector("#save-plan");
 const submitStatus = document.querySelector("#submit-status");
 const completeMessage = document.querySelector("#complete-message");
+const completeConditions = document.querySelector("#complete-conditions");
+const existingPlanLink = document.querySelector("#existing-plan");
 const saveError = document.querySelector("#save-error");
 
 function readPlans() {
@@ -280,6 +282,7 @@ function updateSummary() {
   document.querySelector("#summary-duration").textContent = `${values.duration}개월`;
   document.querySelector("#summary-qna").textContent = qnaText(values);
   saveError.textContent = "";
+  clearDuplicateLink();
   setSubmitState("idle", "");
 }
 
@@ -330,10 +333,35 @@ document.querySelector("#option-next").addEventListener("click", () => {
 document.querySelector("#edit-info").addEventListener("click", () => showStep(1));
 document.querySelector("#edit-options").addEventListener("click", () => showStep(2));
 
+function clearDuplicateLink() {
+  delete existingPlanLink.dataset.planId;
+  existingPlanLink.textContent = "이미 저장한 계획 확인하기";
+}
+
+// 같은 조건의 계획이 다른 필터에 가려져 있어도 해당 카드의 상세를 연다.
+existingPlanLink.addEventListener("click", (event) => {
+  if (!existingPlanLink.dataset.planId || event.ctrlKey || event.metaKey ||
+      event.altKey || event.shiftKey) return;
+  const match = plans.find((plan) => plan.id === existingPlanLink.dataset.planId);
+  if (!match) return;
+  event.preventDefault();
+  const filter = match.cancelled ? "cancelled" : "active";
+  document.querySelector(`[data-filter="${filter}"]`).click();
+  const details = [...planList.querySelectorAll('[data-action="open"]')]
+    .find((button) => button.dataset.id === match.id);
+  if (details) {
+    window.location.hash = "archive";
+    details.closest(".plan-card").scrollIntoView({ block: "center" });
+    details.focus({ preventScroll: true });
+    details.click();
+  }
+});
+
 function saveCurrentPlan() {
   const values = getFormValues();
   saveError.textContent = "";
-  const duplicate = plans.some((plan) =>
+  clearDuplicateLink();
+  const duplicate = plans.find((plan) =>
     plan.title === values.title &&
     plan.nickname === values.nickname &&
     plan.duration === values.duration &&
@@ -342,6 +370,8 @@ function saveCurrentPlan() {
   );
   if (duplicate) {
     saveError.textContent = "같은 내용의 재배 계획이 이미 저장되어 있습니다.";
+    existingPlanLink.dataset.planId = duplicate.id;
+    existingPlanLink.textContent = "같은 계획 바로 보기";
     return false;
   }
   const plan = {
@@ -364,7 +394,8 @@ function saveCurrentPlan() {
   });
   renderPlans();
   archiveStatus.textContent = `${planLabel(plan)} 재배 계획을 저장했습니다.`;
-  completeMessage.textContent = `${planLabel(plan)} 재배 계획을 내 계획에서 다시 열어볼 수 있습니다.`;
+  completeMessage.textContent = `${plan.title} · ${plan.nickname || "지역 미입력"}`;
+  completeConditions.textContent = `${plan.duration}개월 재배 · 생산비 ${costLevelText(plan)}`;
   return true;
 }
 
@@ -400,9 +431,10 @@ form.addEventListener("submit", (event) => {
       setSubmitState(
         "error",
         saveError.textContent
-          ? "‘이미 저장한 계획 확인하기’를 눌러 기존 계획을 확인해 주세요. 취소된 계획은 ‘취소 되돌리기’로 다시 사용할 수 있습니다. 다른 내용으로 저장하려면 ‘정보 수정’ 또는 ‘조건 수정’을 눌러 주세요."
+          ? "‘같은 계획 바로 보기’로 기존 계획을 열 수 있어요. 다른 계획을 만들려면 ‘정보 수정’이나 ‘조건 수정’을 눌러 주세요."
           : "브라우저에 재배 계획을 저장하지 못했습니다. 입력한 내용은 유지됩니다. 브라우저의 사이트 데이터 저장 허용 여부와 저장 공간을 확인한 뒤 ‘재배 계획 저장하기’를 다시 눌러 주세요."
       );
+      submitStatus.focus();
     }
   }, 600);
 });
@@ -422,6 +454,8 @@ function startNewPlan() {
 
   saveError.textContent = "";
   completeMessage.textContent = "";
+  completeConditions.textContent = "";
+  clearDuplicateLink();
   setSubmitState("idle", "");
 
   form.querySelectorAll(".summary-list dd").forEach((item) => {
@@ -438,6 +472,7 @@ document.querySelector("#restart-button")
 document.querySelectorAll('a[href="#planner"]').forEach((link) => {
   link.addEventListener("click", (event) => {
     if (
+      link.getAttribute("href") !== "#planner" ||
       currentStep !== 4 ||
       event.defaultPrevented ||
       event.metaKey ||
@@ -467,9 +502,7 @@ function updateCurrentNav() {
   const currentHash = window.location.hash;
 
   navLinks.forEach((link) => {
-    const current = currentHash
-    ? link.getAttribute("href") === currentHash
-    : link === navLinks[0];
+    const current = link.getAttribute("href") === currentHash;
 
     link.classList.toggle("is-current", current);
 
@@ -481,8 +514,9 @@ function updateCurrentNav() {
   });
 
   const currentLink = document.querySelector('.main-nav a[aria-current="page"]');
-  const pageName = currentLink ? currentLink.textContent.trim() : "홈";
-  document.title = pageName + " | 재배 계획 시뮬레이터";
+  document.title = currentLink
+    ? currentLink.textContent.trim() + " | 재배 계획 시뮬레이터"
+    : "청년 농부를 위한 작물 수익 예측 서비스 | 재배 계획";
 }
 
 window.addEventListener("hashchange", updateCurrentNav);
